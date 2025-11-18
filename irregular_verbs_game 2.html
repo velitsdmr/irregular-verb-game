@@ -1,0 +1,122 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Irregular Verbs Memory Game</title>
+<style>
+body { font-family: Arial; text-align:center; background:#f4f4f4; }
+.grid { display:grid; grid-template-columns: repeat(6, 120px); gap:10px; justify-content:center; margin-top:40px;}
+.card {
+    width:120px; height:80px; background:#3498db; color:white;
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer; border-radius:10px; font-weight:bold; font-size:18px;
+}
+.card.open { background:#2ecc71; }
+.card.matched { background:#2ecc71; cursor:default; }
+</style>
+</head>
+<body>
+<h1>Irregular Verbs Matching Game</h1>
+<p>V1 ve V2 kartlarını eşleştir!</p>
+
+<audio id="flip" src="https://actions.google.com/sounds/v1/cartoon/wood_plank_flicks.ogg"></audio>
+<audio id="match" src="https://actions.google.com/sounds/v1/cartoon/clang_and_wobble.ogg"></audio>
+
+<div class="grid">
+<div class="card" data-word="Cut" data-form="V2" data-index="0">?</div>
+<div class="card" data-word="Built" data-form="V2" data-index="1">?</div>
+<div class="card" data-word="Beat" data-form="V1" data-index="2">?</div>
+<div class="card" data-word="Bring" data-form="V1" data-index="3">?</div>
+<div class="card" data-word="Burnt" data-form="V2" data-index="4">?</div>
+<div class="card" data-word="Cut" data-form="V1" data-index="5">?</div>
+<div class="card" data-word="Choose" data-form="V1" data-index="6">?</div>
+<div class="card" data-word="Beat" data-form="V2" data-index="7">?</div>
+<div class="card" data-word="Blew" data-form="V2" data-index="8">?</div>
+<div class="card" data-word="Dealt" data-form="V2" data-index="9">?</div>
+<div class="card" data-word="Cost" data-form="V1" data-index="10">?</div>
+<div class="card" data-word="Draw" data-form="V1" data-index="11">?</div>
+<div class="card" data-word="Drew" data-form="V2" data-index="12">?</div>
+<div class="card" data-word="Burn" data-form="V1" data-index="13">?</div>
+<div class="card" data-word="Build" data-form="V1" data-index="14">?</div>
+<div class="card" data-word="Do" data-form="V1" data-index="15">?</div>
+<div class="card" data-word="Cost" data-form="V2" data-index="16">?</div>
+<div class="card" data-word="Came" data-form="V2" data-index="17">?</div>
+<div class="card" data-word="Be" data-form="V1" data-index="18">?</div>
+<div class="card" data-word="Chose" data-form="V2" data-index="19">?</div>
+<div class="card" data-word="Become" data-form="V1" data-index="20">?</div>
+<div class="card" data-word="Bought" data-form="V2" data-index="21">?</div>
+<div class="card" data-word="Did" data-form="V2" data-index="22">?</div>
+<div class="card" data-word="Began" data-form="V2" data-index="23">?</div>
+<div class="card" data-word="Come" data-form="V1" data-index="24">?</div>
+<div class="card" data-word="Brought" data-form="V2" data-index="25">?</div>
+<div class="card" data-word="Dug" data-form="V2" data-index="26">?</div>
+<div class="card" data-word="Buy" data-form="V1" data-index="27">?</div>
+<div class="card" data-word="Deal" data-form="V1" data-index="28">?</div>
+<div class="card" data-word="Caught" data-form="V2" data-index="29">?</div>
+<div class="card" data-word="Begin" data-form="V1" data-index="30">?</div>
+<div class="card" data-word="Catch" data-form="V1" data-index="31">?</div>
+<div class="card" data-word="Became" data-form="V2" data-index="32">?</div>
+<div class="card" data-word="Blow" data-form="V1" data-index="33">?</div>
+<div class="card" data-word="Was/Were" data-form="V2" data-index="34">?</div>
+<div class="card" data-word="Dig" data-form="V1" data-index="35">?</div>
+
+</div>
+
+<script>
+const cards = document.querySelectorAll(".card");
+let openCards = [];
+
+function checkMatch() {
+    const [c1, c2] = openCards;
+    const w1 = c1.dataset.word;
+    const w2 = c2.dataset.word;
+
+    const flipSound = document.getElementById("flip");
+    const matchSound = document.getElementById("match");
+
+    let match = false;
+
+    const pairs = {"Be": "Was/Were", "Beat": "Beat", "Become": "Became", "Begin": "Began", "Blow": "Blew", "Bring": "Brought", "Build": "Built", "Burn": "Burnt", "Buy": "Bought", "Catch": "Caught", "Choose": "Chose", "Come": "Came", "Cost": "Cost", "Cut": "Cut", "Deal": "Dealt", "Dig": "Dug", "Do": "Did", "Draw": "Drew"};
+
+    for (let v1 in pairs) {
+        if ((w1 === v1 && w2 === pairs[v1]) || (w2 === v1 && w1 === pairs[v1])) {
+            match = true;
+            break;
+        }
+    }
+
+    if (match) {
+        c1.classList.add("matched");
+        c2.classList.add("matched");
+        matchSound.play();
+    } else {
+        setTimeout(() => {
+            c1.textContent = "?";
+            c2.textContent = "?";
+            c1.classList.remove("open");
+            c2.classList.remove("open");
+        }, 700);
+    }
+
+    openCards = [];
+}
+
+cards.forEach(card => {
+    card.addEventListener("click", () => {
+        if (card.classList.contains("matched") || card.classList.contains("open")) return;
+
+        card.textContent = card.dataset.word;
+        card.classList.add("open");
+
+        document.getElementById("flip").play();
+
+        openCards.push(card);
+
+        if (openCards.length === 2) checkMatch();
+    });
+});
+</script>
+
+</body>
+</html>
